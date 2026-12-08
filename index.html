@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+    <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#16333B" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,8 +12,8 @@
   <link rel="apple-touch-icon" href="icon.png" />
   <title>Chiquinho: Pet Rush</title>
   <link rel="icon" href="./icon.png" />
-  <script type="module" crossorigin src="./assets/index-BfX0Fn4g.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Ded6D84d.css">
+  <script type="module" crossorigin src="./assets/index-CrKFE99F.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Nfp-hLeS.css">
 </head>
 <body>
   <div id="app">
@@ -47,7 +47,9 @@
           <button id="btn-album" class="btn small ghost">Bandanas e Turma<span id="album-dot" class="dot" hidden></span></button>
           <button id="btn-how" class="btn small ghost">Como jogar</button>
           <button id="btn-sound" class="btn small ghost">Som: ligado</button>
+          <button id="btn-puppy" class="btn small ghost" aria-pressed="false">Modo Filhote: não</button>
         </div>
+        <p id="puppy-note" class="record" hidden>Modo Filhote: mais corações, e o Chiquinho late até andando.</p>
         <p id="record" class="record"></p>
       </div>
     </section>
@@ -62,7 +64,7 @@
           <li>Amigos presos em <b>cestos</b> pedem socorro: fique parado perto de um para resgatar. Só dá tempo de salvar um!</li>
           <li>Aos 4 minutos chega o <b>Aspirador Rebelde</b>. Fuja da investida e faça ele bater nos móveis: fica tonto e leva dano dobrado.</li>
         </ol>
-        <button id="btn-how-close" class="btn">Entendi!</button>
+        <div class="panel-actions"><button id="btn-how-close" class="btn">Entendi!</button></div>
       </div>
     </section>
 
@@ -121,8 +123,10 @@
         <dl id="result-stats"></dl>
         <div id="result-team"></div>
         <div id="result-unlocks"></div>
-        <button id="btn-again" class="btn big">Jogar de novo</button>
-        <button id="btn-home" class="btn small ghost">Início</button>
+        <div class="panel-actions">
+          <button id="btn-again" class="btn big">Jogar de novo</button>
+          <button id="btn-home" class="btn small ghost">Início</button>
+        </div>
       </div>
     </section>
   </div>
