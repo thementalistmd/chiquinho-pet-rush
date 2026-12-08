@@ -1,0 +1,10 @@
+{
+  "name": "Chiquinho: Pet Rush",
+  "short_name": "Chiquinho",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#16333B",
+  "theme_color": "#16333B",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
