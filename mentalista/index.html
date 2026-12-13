@@ -227,6 +227,34 @@ const CHALLENGES = [
   'Observe um colega no plantão e descubra o que o deixa nervoso.',
   'Recite de memória os passos de uma conduta que você estudou esta semana.',
 ];
+const PACKS = {
+  pre:{n:'Pré-internato (até 10/jan)', q:[
+    ['Teoria do bloco da semana (3h)','estudos',30,'d'],
+    ['Escrever 1 prescrição e corrigir','internato',20,'d'],
+    ['Prática manual 30 min (sutura/paramentação)','internato',20,'d'],
+    ['Ensaio mental do roteiro de emergência','mente',10,'d'],
+    ['1 degrau de exposição (algo que eu evitaria)','mente',15,'d'],
+    ['Simulado de round com o Claude','internato',40,'w']]},
+  int:{n:'Internato: proatividade', q:[
+    ['Oferecer ajuda 3 vezes ("eu faço")','internato',15,'d'],
+    ['Pedir para fazer 1 procedimento','internato',20,'d'],
+    ['Trazer a resposta de um "não sei" de ontem','internato',15,'d'],
+    ['Apresentar 1 caso em SOAP','internato',15,'d'],
+    ['Agradecer/ajudar a enfermagem','habitos',10,'d']]},
+};
+const SCRIPTS = [
+  ['🚨','Emergência (decore)',['<b>Segurança:</b> o ambiente é seguro pra mim e pro paciente?','<b>Ajuda em voz alta:</b> "Preciso de ajuda aqui!"','<b>Avaliar:</b> responde? respira? tem pulso?','<b>Primeira ação possível:</b> posicionar, proteger a cabeça, não mover se suspeita de trauma.'],'Gritar por ajuda já é agir. Ninguém espera que você resolva sozinho; espera que não fique parado.'],
+  ['🤕','Paciente caiu',['Proteger a cabeça, <b>não levantar</b>.','Chamar enfermagem/médico em voz alta.','Ver se responde, se sangra, se tem dor ou deformidade.','Ficar com o paciente até chegar ajuda.'],''],
+  ['🙋','Proatividade',['Decidido antes: se alguém precisar, eu digo <b>"eu faço"</b>.','Meta do dia: oferecer ajuda 3× e pedir 1 procedimento.','Regra dos 5 segundos: 5, 4, 3, 2, 1 e <b>mexer o corpo</b>, um passo à frente.'],''],
+  ['🎓','Com o preceptor',['Chegar sabendo o que houve com seus pacientes.','"Não sei, mas vou estudar e te trago amanhã." E trazer.','"Posso fazer esse?" / "Posso examinar com você?"','Caso em SOAP: subjetivo, objetivo, avaliação, plano.'],''],
+  ['🤝','Enfermagem e pacientes',['Enfermagem: nunca dar ordens. Perguntar, agradecer, ajudar.','Paciente: apresentar-se como interno, pedir licença, chamar pelo nome, explicar o que vai fazer.','Nunca prescrever ou fazer procedimento sem supervisão.'],''],
+];
+const START = '2027-01-11';
+function showScripts(){
+  modal(`<div class="row between"><h2 class="serif" style="margin:0">Roteiros prontos</h2><button class="btn ghost" onclick="this.closest('.modal').remove()">Fechar</button></div>
+  <div class="small muted" style="margin:6px 0 4px">Decisões tomadas antes, para não precisar decidir na hora.</div>
+  ${SCRIPTS.map(([e,t,l,n])=>`<div class="card" style="margin-top:10px"><div class="rank">${e} ${t}</div><ol style="margin:8px 0 0;padding-left:20px">${l.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ol>${n?`<div class="small gold" style="margin-top:8px">${n}</div>`:''}</div>`).join('')}`);
+}
 const NPCS = ['Madame Zora','Dr. Holloway','Inspetora Vasconcelos','O Grande Belmonte','Ravi, o Ilusionista','Agente Moura','Prof. Lindqvist'];
 const LEAGUES = [
   {n:'Feira',e:'🎪',b:500},{n:'Teatro',e:'🎭',b:750},{n:'Consultório',e:'🛋️',b:1000},{n:'Bureau',e:'🕵️',b:1350},{n:'Palácio',e:'🏛️',b:1800}
@@ -564,6 +592,8 @@ function vHoje(){
     <div class="bar" style="margin:8px 0 4px;height:7px"><i style="width:${daily.length?doneN/daily.length*100:0}%"></i></div>
     <div class="small muted">${doneN}/${daily.length} missões diárias${doneN===daily.length&&daily.length?' · <span class="gold">dia perfeito ✓</span>':' · complete todas para +50 XP'}</div>
     <div class="quote serif" style="margin-top:12px">"${dayPick(QUOTES)}"</div></div>`;
+  const dl=Math.round((parseKey(START)-parseKey(today))/864e5);
+  h+=`<div class="card row between" style="gap:12px">${dl>0?`<div><div class="rank" style="font-size:12px">🩺 Internato</div><div class="serif" style="font-size:22px"><b class="gold">${dl}</b> dia${dl===1?'':'s'}</div></div>`:dl===0?`<div class="serif gold" style="font-size:18px">🩺 Hoje começa o internato.</div>`:''}<button class="btn ghost" id="scrBtn" style="${dl>=0?'':'width:100%'}">🚨 Roteiros prontos</button></div>`;
   h+=`<div class="card challenge"><div class="row between"><div class="rank" style="font-size:12px">🎲 Desafio do Mentalista</div><span class="pill">+40 XP · Mente</span></div>
     <div style="margin:8px 0 10px">${dayPick(CHALLENGES,'c')}</div>
     ${chDone?'<div class="gold small">✓ Concluído. Bem observado.</div>':'<button class="btn" id="chBtn">Cumpri o desafio</button>'}</div>`;
@@ -578,6 +608,7 @@ function vHoje(){
   app.querySelectorAll('.q').forEach(el=>el.onclick=e=>toggleQuest(el.dataset.q,e));
   const cb=document.getElementById('chBtn'); if(cb) cb.onclick=e=>gain('challenge','mente',40,e);
   document.getElementById('editQ').onclick=editQuests;
+  document.getElementById('scrBtn').onclick=showScripts;
 }
 function radar(){
   const keys=Object.keys(ATTRS), lv=keys.map(a=>levelInfo(attrXP(a),60,30)), max=Math.max(5,...lv.map(l=>l.level+l.pct))*1.15;
@@ -779,6 +810,8 @@ function editQuests(){
   const draw=()=>`<div class="row between"><h2 class="serif" style="margin:0">Suas missões</h2><button class="btn ghost" id="x">Fechar</button></div>
     <div class="small muted" style="margin:6px 0 10px">Missões são o seu método. Ajuste até ficarem realistas: melhor 6 que você cumpre do que 20 que você ignora.</div>
     ${S.quests.map(q=>`<div class="qedit"><span class="dot" style="background:${ATTRS[q.a].c}"></span><div class="t">${esc(q.t)}<div class="small muted">${ATTRS[q.a].n} · ${q.x} XP · ${q.f==='d'?'diária':'semanal'}</div></div><button class="btn danger" data-del="${q.id}" style="padding:6px 10px">✕</button></div>`).join('')}
+    <h3 class="serif">Pacotes prontos</h3>
+    ${Object.entries(PACKS).map(([k,p])=>`<button class="btn ghost block" style="margin-bottom:8px" data-pack="${k}">+ ${p.n} (${p.q.length})</button>`).join('')}
     <h3 class="serif">Nova missão</h3>
     <label>O que fazer</label><input id="nt" placeholder="Ex.: Ler 1 artigo de neurologia" maxlength="70">
     <div class="row" style="gap:8px"><div style="flex:2"><label>Atributo</label><select id="na">${Object.entries(ATTRS).map(([a,A])=>`<option value="${a}">${A.e} ${A.n}</option>`).join('')}</select></div>
@@ -790,6 +823,9 @@ function editQuests(){
   const bind=()=>{
     m.querySelector('#x').onclick=()=>{ m.remove(); render(); };
     m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(confirm('Remover esta missão? O XP já ganho continua.')){ S.quests=S.quests.filter(q=>q.id!==b.dataset.del); save(); m.querySelector('.sheet').innerHTML=draw(); bind(); } });
+    m.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{ let n=0;
+      PACKS[b.dataset.pack].q.forEach(([t,a,x,f])=>{ if(!S.quests.some(q=>q.t===t)){ S.quests.push({id:uid(),t,a,x,f}); n++; } });
+      save(); m.querySelector('.sheet').innerHTML=draw(); bind(); sfx.check(); toast('📦', n?`${n} missões adicionadas`:'Esse pacote já está na sua lista'); });
     m.querySelector('#add').onclick=()=>{ const t=m.querySelector('#nt').value.trim(); if(!t){ m.querySelector('#nt').focus(); return; }
       S.quests.push({id:uid(),t,a:m.querySelector('#na').value,x:+m.querySelector('#nx').value,f:m.querySelector('#nf').value}); S.customQ++; save();
       m.querySelector('.sheet').innerHTML=draw(); bind(); sfx.check(); checkAch(); };
