@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1119">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mentalista">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>O Mentalista</title>
+<style>
+:root{
+  --bg:#0d1119; --bg2:#141a26; --card:#182031; --card2:#1f293d; --line:#2a3550;
+  --cream:#efe6d2; --muted:#9aa3b5; --gold:#c9a45c; --gold2:#e8c983; --tea:#8a5a34; --wine:#8c2b3a;
+  --ok:#6fbf8a;
+  --corpo:#d9734e; --leitura:#c9a45c; --estudos:#5b9bd5; --internato:#5fbfa8; --mente:#a77de0; --habitos:#d9b36f;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4}
+body{min-height:100vh;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1200px 600px at 50% -200px,rgba(201,164,92,.12),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px)}
+.serif,h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.2px}
+h2{font-size:20px;margin:22px 0 10px}
+h3{font-size:16px;margin:16px 0 8px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--cream);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(12px + var(--safe-t)) 14px calc(90px + var(--safe-b))}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted)} .small{font-size:12.5px} .gold{color:var(--gold2)}
+.row{display:flex;align-items:center;gap:10px} .between{justify-content:space-between} .wrap{flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;font-weight:700;border-radius:12px;padding:11px 16px;box-shadow:0 4px 14px rgba(201,164,92,.25)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.btn.danger{background:transparent;color:#ff8f8f;border:1px solid #5a2a32;box-shadow:none}
+.btn.block{width:100%}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+
+/* header */
+.hero{display:flex;gap:14px;align-items:center}
+.hero .av{width:86px;height:86px;flex:none}
+.hero .name{font-size:21px;line-height:1.1}
+.rank{color:var(--gold2);font-size:13.5px;letter-spacing:.5px;text-transform:uppercase}
+.bar{height:10px;border-radius:99px;background:#0a0e16;border:1px solid var(--line);overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--tea),var(--gold),var(--gold2));transition:width .8s cubic-bezier(.2,.9,.2,1);position:relative}
+.bar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:shine 2.8s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.stats{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* quote */
+.quote{font-style:italic;font-size:15.5px;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+
+/* quests */
+.group-h{display:flex;align-items:center;gap:8px;margin:16px 2px 6px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.q{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;transition:background .3s,border-color .3s,transform .1s;position:relative;user-select:none}
+.q:active{transform:scale(.985)}
+.q .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:all .25s}
+.q.done{background:linear-gradient(90deg,rgba(201,164,92,.13),var(--card));border-color:rgba(201,164,92,.45)}
+.q.done .ck{background:var(--gold);border-color:var(--gold);box-shadow:0 0 14px rgba(201,164,92,.6)}
+.q.done .ck::after{content:"";width:11px;height:6px;border:3px solid #1a1408;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.q.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(201,164,92,.6)}
+.q .t{flex:1} .q .xp{font-weight:700;color:var(--gold2);font-size:13px;white-space:nowrap}
+.q .tag{font-size:11px;color:var(--muted)}
+.challenge{border:1px dashed var(--gold);background:linear-gradient(135deg,rgba(140,43,58,.25),rgba(201,164,92,.08))}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,14,22,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));display:flex;justify-content:center}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:12px}
+nav button .i{font-size:20px;filter:grayscale(1) opacity(.7);transition:all .2s}
+nav button.on{color:var(--gold2)} nav button.on .i{filter:none;transform:translateY(-2px) scale(1.1)}
+
+/* fx */
+.float{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.6);animation:float 1.2s ease-out forwards;font-size:18px}
+@keyframes float{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.spark{position:fixed;z-index:59;width:6px;height:6px;border-radius:50%;pointer-events:none;background:var(--gold2)}
+#fxc{position:fixed;inset:0;pointer-events:none;z-index:70}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);z-index:80;background:linear-gradient(180deg,#25304a,#182031);border:1px solid var(--gold);border-radius:14px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:92vw;animation:tin .4s cubic-bezier(.2,1.4,.4,1)}
+.toast.out{animation:tout .35s forwards}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-30px)}}
+@keyframes tout{to{opacity:0;transform:translate(-50%,-30px)}}
+.toast .e{font-size:26px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,7,12,.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s}
+.modal .sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:18px 16px calc(20px + var(--safe-b));animation:up .3s cubic-bezier(.2,.9,.2,1)}
+@keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(40px);opacity:0}}
+.lvlup{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:radial-gradient(circle,rgba(30,22,8,.85),rgba(5,7,12,.95));animation:fade .3s}
+.lvlup .rays{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(rgba(232,201,131,.10) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite;border-radius:50%;mask:radial-gradient(circle,#000 10%,transparent 55%);-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lvlup .box{position:relative;text-align:center;padding:20px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.lvlup .big{font-size:64px;line-height:1;color:var(--gold2);text-shadow:0 0 30px rgba(232,201,131,.6)}
+
+/* attrs */
+.attr{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;margin:10px 0}
+.attr .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--card2)}
+.attr .bar{height:7px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:#1a2130}
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ach .a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-height:118px}
+.ach .a .e{font-size:30px;filter:grayscale(1) brightness(.5)}
+.ach .a.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(201,164,92,.16),var(--card))}
+.ach .a.on .e{filter:drop-shadow(0 0 8px rgba(232,201,131,.6))}
+.ach .a .n{font-size:12.5px;font-weight:700;margin-top:4px}
+.ach .a .d{font-size:11px;color:var(--muted)}
+.lb .r{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;margin-bottom:6px;background:var(--card);border:1px solid var(--line)}
+.lb .r.me{border-color:var(--gold);background:linear-gradient(90deg,rgba(201,164,92,.18),var(--card))}
+.lb .pos{width:26px;text-align:center;font-weight:800;color:var(--muted)}
+.lb .r.up .pos{color:var(--ok)} .lb .r.down .pos{color:#ff8f8f}
+.lb .nm{flex:1}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;overflow:auto}
+.tabs button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.grid9 button{aspect-ratio:1;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:38px}
+.digits{font-size:42px;letter-spacing:8px;text-align:center;font-family:Georgia,serif;color:var(--gold2);min-height:60px}
+.timer{font-size:58px;text-align:center;font-family:Georgia,serif;color:var(--gold2);margin:10px 0}
+.qedit{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.qedit .t{flex:1}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.av svg{width:100%;height:100%;overflow:visible}
+.aura{animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.rot{transform-origin:60px 60px;animation:spin 30s linear infinite}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fxc"></canvas>
+<nav><div class="in" id="nav"></div></nav>
+<script>
+'use strict';
+/* ================= DADOS FIXOS ================= */
+const ATTRS = {
+  corpo:     {n:'Corpo',     e:'🏋️', c:'var(--corpo)',     d:'Exercício, sono, alimentação'},
+  leitura:   {n:'Leitura',   e:'📖', c:'var(--leitura)',   d:'Livros e páginas lidas'},
+  estudos:   {n:'Estudos',   e:'🎓', c:'var(--estudos)',   d:'Questões, revisões, provas'},
+  internato: {n:'Internato', e:'🩺', c:'var(--internato)', d:'Plantões, casos, pacientes'},
+  mente:     {n:'Mente',     e:'🧠', c:'var(--mente)',     d:'Observação, memória, leitura de pessoas'},
+  habitos:   {n:'Hábitos',   e:'☕', c:'var(--habitos)',   d:'Disciplina, rotina, autocontrole'},
+};
+const RANKS = [
+  {l:1,  n:'O Cético',                       d:'Ainda acha que vê tudo. Não vê.'},
+  {l:3,  n:'O Curioso',                      d:'Começou a reparar nos detalhes.'},
+  {l:5,  n:'Aprendiz de Truques',            d:'Já percebe o que os outros deixam escapar.'},
+  {l:8,  n:'Ilusionista de Feira',           d:'Tem plateia. Falta método.'},
+  {l:12, n:'Leitor de Pessoas',              d:'Mãos, olhos, pausas: tudo fala.'},
+  {l:16, n:'Hipnotista',                     d:'Calma que conduz a sala inteira.'},
+  {l:20, n:'Consultor',                      d:'Chamado quando ninguém mais resolve.'},
+  {l:25, n:'Arquiteto do Palácio da Memória',d:'Nada que entra se perde.'},
+  {l:32, n:'O Mentalista',                   d:'Observa, deduz, sorri. Sempre um passo à frente.'},
+  {l:40, n:'Patrick Jane',                   d:'O terno, o chá, o sofá. E a mente mais afiada da sala.'},
+];
+const DEFAULT_QUESTS = [
+  ['Treino (força, corrida ou esporte)','corpo',30,'d'],
+  ['Dormir 7h ou mais','corpo',15,'d'],
+  ['Beber 2 L de água','corpo',10,'d'],
+  ['Ler 20 páginas','leitura',20,'d'],
+  ['Bloco de estudo de 50 min','estudos',25,'d'],
+  ['30 questões (ENARE/residência)','estudos',25,'d'],
+  ['Revisão espaçada (Anki/flashcards)','estudos',15,'d'],
+  ['Turno do internato com excelência','internato',25,'d'],
+  ['Estudar 1 caso clínico do dia','internato',20,'d'],
+  ['Meditação ou respiração, 10 min','mente',15,'d'],
+  ['Observar alguém e anotar 3 sinais','mente',15,'d'],
+  ['Acordar no horário sem soneca','habitos',10,'d'],
+  ['Sem redes sociais até o meio-dia','habitos',15,'d'],
+  ['Planejar o dia seguinte','habitos',10,'d'],
+  ['Revisão da semana (o que funcionou?)','habitos',40,'w'],
+  ['Terminar um livro','leitura',80,'w'],
+  ['Simulado completo','estudos',60,'w'],
+];
+const QUOTES = [
+  'Não existe vidente. Existe quem presta atenção.',
+  'As pessoas não mentem com os olhos. Mentem com as mãos, e esquecem delas.',
+  'A memória é um palácio. Ninguém se perde dentro de casa.',
+  'Disciplina é o truque que ninguém aplaude, mas é o que faz os outros funcionarem.',
+  'Calma é uma vantagem injusta.',
+  'Observe primeiro. Fale depois. Sorria sempre.',
+  'Um bom chá e um bom sofá resolvem mais do que se imagina.',
+  'Ninguém precisa ver o treino. Só o resultado.',
+  'O óbvio é o lugar onde ninguém procura.',
+  'Todo mundo tem um padrão. Inclusive você. Escolha um bom.',
+  'Confiança não é certeza. É ter feito o dever de casa.',
+  'Quem controla a atenção controla o resultado.',
+  'O segredo de parecer brilhante é ter estudado quando ninguém estava olhando.',
+  'Leia a sala antes de ler o prontuário. Depois leia o prontuário inteiro.',
+  'Um truque feito mil vezes deixa de ser truque. Vira talento.',
+  'A pressa é a melhor amiga do erro.',
+  'Pergunte como quem não quer nada. Ouça como quem quer tudo.',
+  'Você não precisa de motivação. Precisa de um ritual.',
+  'O detalhe que te incomoda costuma ser a resposta.',
+  'Seja a pessoa mais tranquila da sala. Ela costuma ser a mais perigosa.',
+  'Sorrir não é fraqueza. É estratégia.',
+  'Hoje: uma página, uma questão, uma observação. Amanhã de novo.',
+];
+const CHALLENGES = [
+  'Descubra a cor dos olhos de 3 pessoas com quem falar hoje, sem olhar fixamente.',
+  'Memorize uma lista de 10 itens com o Palácio da Memória e recite sem olhar à noite.',
+  'Num atendimento, note 3 sinais não verbais do paciente antes de ele falar a queixa.',
+  'Adivinhe a profissão ou o humor de um desconhecido e, se puder, confirme.',
+  'Passe 1 hora sem celular por perto e veja o que você repara a mais.',
+  'Lembre o nome de todas as pessoas novas que conhecer hoje e use-os na conversa.',
+  'Faça uma refeição inteira prestando atenção só ao ambiente: quem entra, quem sai, quem olha.',
+  'Explique um tema médico em voz alta como se fosse para um leigo, em 2 minutos.',
+  'Repare em alguém mentindo de leve hoje (até em "tudo bem?") e note o sinal.',
+  'Descreva de memória, à noite, a roupa de 3 pessoas que você viu hoje.',
+  'Mantenha a voz mais calma da sala numa situação tensa.',
+  'Leia 10 páginas de um livro fora da medicina.',
+  'Faça uma pergunta aberta e fique em silêncio 5 segundos depois da resposta.',
+  'Memorize 3 números de telefone ou prontuários usando imagens mentais.',
+  'Ao entrar num lugar, conte as saídas e note quem parece no comando.',
+  'Escreva 3 coisas que você deduziu sobre alguém só pelas mãos e pelos sapatos.',
+  'Faça 20 flexões entre dois blocos de estudo.',
+  'Prepare um chá e beba devagar, sem tela, pensando no plano de amanhã.',
+  'Observe um colega no plantão e descubra o que o deixa nervoso.',
+  'Recite de memória os passos de uma conduta que você estudou esta semana.',
+];
+const PACKS = {
+  pre:{n:'Pré-internato (até 10/jan)', q:[
+    ['Teoria do bloco da semana (3h)','estudos',30,'d'],
+    ['Escrever 1 prescrição e corrigir','internato',20,'d'],
+    ['Prática manual 30 min (sutura/paramentação)','internato',20,'d'],
+    ['Ensaio mental do roteiro de emergência','mente',10,'d'],
+    ['1 degrau de exposição (algo que eu evitaria)','mente',15,'d'],
+    ['Simulado de round com o Claude','internato',40,'w']]},
+  int:{n:'Internato: proatividade', q:[
+    ['Oferecer ajuda 3 vezes ("eu faço")','internato',15,'d'],
+    ['Pedir para fazer 1 procedimento','internato',20,'d'],
+    ['Trazer a resposta de um "não sei" de ontem','internato',15,'d'],
+    ['Apresentar 1 caso em SOAP','internato',15,'d'],
+    ['Agradecer/ajudar a enfermagem','habitos',10,'d']]},
+};
+const SCRIPTS = [
+  ['🚨','Emergência (decore)',['<b>Segurança:</b> o ambiente é seguro pra mim e pro paciente?','<b>Ajuda em voz alta:</b> "Preciso de ajuda aqui!"','<b>Avaliar:</b> responde? respira? tem pulso?','<b>Primeira ação possível:</b> posicionar, proteger a cabeça, não mover se suspeita de trauma.'],'Gritar por ajuda já é agir. Ninguém espera que você resolva sozinho; espera que não fique parado.'],
+  ['🤕','Paciente caiu',['Proteger a cabeça, <b>não levantar</b>.','Chamar enfermagem/médico em voz alta.','Ver se responde, se sangra, se tem dor ou deformidade.','Ficar com o paciente até chegar ajuda.'],''],
+  ['🙋','Proatividade',['Decidido antes: se alguém precisar, eu digo <b>"eu faço"</b>.','Meta do dia: oferecer ajuda 3× e pedir 1 procedimento.','Regra dos 5 segundos: 5, 4, 3, 2, 1 e <b>mexer o corpo</b>, um passo à frente.'],''],
+  ['🎓','Com o preceptor',['Chegar sabendo o que houve com seus pacientes.','"Não sei, mas vou estudar e te trago amanhã." E trazer.','"Posso fazer esse?" / "Posso examinar com você?"','Caso em SOAP: subjetivo, objetivo, avaliação, plano.'],''],
+  ['🤝','Enfermagem e pacientes',['Enfermagem: nunca dar ordens. Perguntar, agradecer, ajudar.','Paciente: apresentar-se como interno, pedir licença, chamar pelo nome, explicar o que vai fazer.','Nunca prescrever ou fazer procedimento sem supervisão.'],''],
+];
+const START = '2027-01-11';
+function showScripts(){
+  modal(`<div class="row between"><h2 class="serif" style="margin:0">Roteiros prontos</h2><button class="btn ghost" onclick="this.closest('.modal').remove()">Fechar</button></div>
+  <div class="small muted" style="margin:6px 0 4px">Decisões tomadas antes, para não precisar decidir na hora.</div>
+  ${SCRIPTS.map(([e,t,l,n])=>`<div class="card" style="margin-top:10px"><div class="rank">${e} ${t}</div><ol style="margin:8px 0 0;padding-left:20px">${l.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ol>${n?`<div class="small gold" style="margin-top:8px">${n}</div>`:''}</div>`).join('')}`);
+}
+const NPCS = ['Madame Zora','Dr. Holloway','Inspetora Vasconcelos','O Grande Belmonte','Ravi, o Ilusionista','Agente Moura','Prof. Lindqvist'];
+const LEAGUES = [
+  {n:'Feira',e:'🎪',b:500},{n:'Teatro',e:'🎭',b:750},{n:'Consultório',e:'🛋️',b:1000},{n:'Bureau',e:'🕵️',b:1350},{n:'Palácio',e:'🏛️',b:1800}
+];
+
+/* ================= ESTADO ================= */
+const KEY = 'mentalista.v1';
+const uid = () => Math.random().toString(36).slice(2,10);
+const pad = n => String(n).padStart(2,'0');
+const dkey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const weekStart = (d=new Date()) => { const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const w=(x.getDay()+6)%7; return addDays(x,-w); };
+const wkey = d => dkey(weekStart(d));
+
+function fresh(){
+  return {v:1, name:'', created:dkey(), sound:true,
+    quests: DEFAULT_QUESTS.map(([t,a,x,f])=>({id:uid(),t,a,x,f})),
+    log:{}, shields:0, shieldDays:[], shieldAward:'', ach:{},
+    games:{mem:0, obs:0}, focus:null, focusCount:0, customQ:0,
+    league:{tier:0, week:wkey(), last:null, promos:0}, lastLevel:1};
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+/* ================= CÁLCULOS ================= */
+function levelInfo(xp, base=100, inc=50){
+  let L=1, need=base;
+  while(xp>=need){ xp-=need; L++; need+=inc; }
+  return {level:L, cur:xp, need, pct:xp/need};
+}
+const allItems = () => Object.entries(S.log).flatMap(([k,arr])=>arr.map(i=>({...i,k})));
+const totalXP = () => allItems().reduce((s,i)=>s+i.x,0);
+const attrXP = a => allItems().filter(i=>i.a===a).reduce((s,i)=>s+i.x,0);
+const dayXP = k => (S.log[k]||[]).reduce((s,i)=>s+i.x,0);
+const rankFor = L => { let r=0; RANKS.forEach((x,i)=>{ if(L>=x.l) r=i; }); return r; };
+const isActive = k => (S.log[k]||[]).length>0 || S.shieldDays.includes(k);
+function streakFrom(d){ let n=0; while(isActive(dkey(d))){ n++; d=addDays(d,-1); } return n; }
+function streak(){ const t=new Date(); return isActive(dkey(t)) ? streakFrom(t) : streakFrom(addDays(t,-1)); }
+function bestStreak(){
+  const keys=Object.keys(S.log).concat(S.shieldDays).sort(); if(!keys.length) return 0;
+  let best=0,cur=0,prev=null;
+  [...new Set(keys)].forEach(k=>{ if(!isActive(k)) return; cur = prev && dkey(addDays(parseKey(prev),1))===k ? cur+1 : 1; best=Math.max(best,cur); prev=k; });
+  return best;
+}
+const mult = () => 1 + Math.min(streakFrom(addDays(new Date(),-1)),10)*0.05;
+function weekXP(wk){ const s=parseKey(wk); let t=0; for(let i=0;i<7;i++) t+=dayXP(dkey(addDays(s,i))); return t; }
+function questDone(q){
+  if(q.f==='d') return (S.log[dkey()]||[]).some(i=>i.q===q.id);
+  const s=weekStart(); for(let i=0;i<7;i++){ if((S.log[dkey(addDays(s,i))]||[]).some(i=>i.q===q.id)) return true; } return false;
+}
+function hash(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function rng(seed){ let a=seed; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const dayPick = (arr,salt='') => arr[hash(dkey()+salt)%arr.length];
+
+/* ================= SOM / VIBRAÇÃO ================= */
+let AC;
+function tone(freqs, dur=.12, type='sine', gap=.08, vol=.12){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{
+      const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+i*gap;
+      o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+dur+.2);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+.25);
+    });
+  }catch(e){}
+}
+const sfx = {
+  check:()=>tone([880,1320],.08,'triangle',.07),
+  undo:()=>tone([440,330],.08,'sine',.07,.07),
+  level:()=>tone([523,659,784,1047,1319],.18,'triangle',.11,.14),
+  ach:()=>tone([784,988,1175],.15,'sine',.09),
+  bad:()=>tone([220,180],.15,'sawtooth',.1,.05),
+};
+const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+
+/* ================= EFEITOS VISUAIS ================= */
+function floatXP(x,y,text){
+  const el=document.createElement('div'); el.className='float'; el.textContent=text;
+  el.style.left=x+'px'; el.style.top=(y-10)+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(),1300);
+  for(let i=0;i<12;i++){
+    const s=document.createElement('div'); s.className='spark'; s.style.left=x+'px'; s.style.top=y+'px'; document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2, r=30+Math.random()*40;
+    s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(0)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();
+  }
+}
+const fx = document.getElementById('fxc'), ctx = fx.getContext('2d'); let parts=[], fxRun=false;
+function resizeFx(){ fx.width=innerWidth*devicePixelRatio; fx.height=innerHeight*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener('resize',resizeFx); resizeFx();
+function confetti(n=140){
+  const cols=['#e8c983','#c9a45c','#efe6d2','#8c2b3a','#a77de0','#5fbfa8'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,r:Math.random()*6+3,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.3,life:1});
+  if(!fxRun){ fxRun=true; requestAnimationFrame(stepFx); }
+}
+function stepFx(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(p=>{ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.life-=.006;
+    ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); ctx.restore(); });
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+  if(parts.length) requestAnimationFrame(stepFx); else { fxRun=false; ctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+let toastQ=[], toastOn=false;
+function toast(e,title,sub=''){ toastQ.push({e,title,sub}); if(!toastOn) nextToast(); }
+function nextToast(){
+  const t=toastQ.shift(); if(!t){ toastOn=false; return; } toastOn=true;
+  const el=document.createElement('div'); el.className='toast';
+  el.innerHTML=`<div class="e">${t.e}</div><div><div style="font-weight:700">${t.title}</div>${t.sub?`<div class="small muted">${t.sub}</div>`:''}</div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>{ el.remove(); nextToast(); },350); },2600);
+}
+
+/* ================= AVATAR (evolui com o rank) ================= */
+function avatar(stage, size=120){
+  const g = stage>=9 ? '#e8c983' : '#c9a45c';
+  return `<svg viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bgA${stage}" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="${stage>=6?'#3a2f18':'#222c42'}"/><stop offset="1" stop-color="#0b0f17"/></radialGradient>
+    <radialGradient id="au"><stop offset="0" stop-color="#e8c983" stop-opacity=".55"/><stop offset="1" stop-color="#e8c983" stop-opacity="0"/></radialGradient>
+    <clipPath id="cl${stage}"><circle cx="60" cy="60" r="54"/></clipPath>
+  </defs>
+  ${stage>=9?`<g class="rot">${Array.from({length:16},(_,i)=>`<rect x="58.5" y="-6" width="3" height="16" rx="1.5" fill="${g}" opacity=".8" transform="rotate(${i*22.5} 60 60)"/>`).join('')}</g>`:''}
+  ${stage>=8?`<circle class="aura" cx="60" cy="60" r="62" fill="url(#au)"/>`:''}
+  <circle cx="60" cy="60" r="56" fill="url(#bgA${stage})" stroke="${stage>=6?g:'#2a3550'}" stroke-width="${stage>=6?3:2}"/>
+  <g clip-path="url(#cl${stage})">
+    ${stage>=7?`<g fill="#e8c983" opacity=".18"><rect x="14" y="30" width="7" height="60"/><rect x="99" y="30" width="7" height="60"/><polygon points="8,30 27,22 27,30"/><polygon points="93,30 112,22 112,30"/></g>`:''}
+    <!-- corpo -->
+    <path d="M18 120 Q22 86 60 82 Q98 86 102 120Z" fill="${stage>=3?'#2b3142':'#d9d4c8'}"/>
+    ${stage>=3?`<path d="M44 84 L60 112 L76 84 Q70 83 60 83 Q50 83 44 84Z" fill="#efe6d2"/>
+      <path d="M44 84 L54 120 L40 120 L30 92Z" fill="#232838"/><path d="M76 84 L66 120 L80 120 L90 92Z" fill="#232838"/>`:''}
+    ${stage>=2?`<path d="M48 86 L60 110 L72 86 L74 120 L46 120Z" fill="#3b4256"/>
+      <circle cx="60" cy="104" r="1.6" fill="${g}"/><circle cx="60" cy="112" r="1.6" fill="${g}"/>
+      ${stage>=3?'':`<path d="M48 86 L60 110 L72 86" fill="none" stroke="#efe6d2" stroke-width="2"/>`}`:''}
+    ${stage<2?`<path d="M50 84 L60 96 L70 84" fill="none" stroke="#b9b2a3" stroke-width="2"/>`:''}
+    <!-- pescoço / cabeça -->
+    <rect x="53" y="70" width="14" height="14" rx="5" fill="#e3b896"/>
+    <ellipse cx="60" cy="56" rx="19" ry="22" fill="#ecc6a3"/>
+    <!-- cabelo cacheado loiro -->
+    <g fill="${stage>=5?'#d9b46a':'#c9a464'}">
+      ${[[42,44,8],[48,36,8],[57,33,9],[67,34,8],[75,40,8],[78,48,6],[41,52,5],[52,38,7],[63,37,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+    </g>
+    <!-- rosto -->
+    <ellipse cx="52.5" cy="57" rx="2.2" ry="${stage>=4?1.6:2.2}" fill="#2b3142"/><ellipse cx="67.5" cy="57" rx="2.2" ry="${stage>=4?1.6:2.2}" fill="#2b3142"/>
+    ${stage>=4?`<circle cx="53.3" cy="56.4" r=".7" fill="#fff"/><circle cx="68.3" cy="56.4" r=".7" fill="#fff"/>`:''}
+    <path d="M49 51 Q53 ${stage>=4?48:50} 56 51 M64 51 Q67 ${stage>=4?48.5:50} 71 51" stroke="#9a7a46" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="${stage>=4?'M53 67 Q61 72 68 65':stage>=1?'M54 67 Q60 70 66 67':'M54 68 L66 68'}" stroke="#8a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${stage>=5?`<!-- xícara de chá -->
+      <g transform="translate(78 92)"><path d="M0 0 h18 v6 q0 9 -9 9 q-9 0 -9 -9Z" fill="#efe6d2" stroke="${g}" stroke-width="1"/>
+      <path d="M18 3 q6 0 6 5 q0 4 -6 4" fill="none" stroke="#efe6d2" stroke-width="2"/><ellipse cx="9" cy="16" rx="13" ry="2.5" fill="#efe6d2"/>
+      <path d="M5 -4 q2 -4 0 -8 M10 -3 q2 -5 0 -10 M14 -4 q2 -4 0 -7" stroke="#efe6d2" stroke-width="1.2" fill="none" opacity=".6"/></g>`:''}
+  </g>
+  ${stage>=1?`<text x="60" y="118" text-anchor="middle" font-size="9" fill="${g}" font-family="Georgia" opacity=".9">${'✦'.repeat(Math.min(stage,9))}</text>`:''}
+  </svg>`;
+}
+
+/* ================= CONQUISTAS ================= */
+function stats(){
+  const L=levelInfo(totalXP()).level, items=allItems();
+  const al = a => levelInfo(attrXP(a),60,30).level;
+  return {xp:totalXP(), L, st:streak(), best:bestStreak(),
+    quests:items.filter(i=>!['perfect','focus','mem','obs','challenge'].includes(i.q)).length,
+    perfect:items.filter(i=>i.q==='perfect').length, ch:items.filter(i=>i.q==='challenge').length,
+    al, books:items.filter(i=>{const q=S.quests.find(q=>q.id===i.q); return q&&/livro/i.test(q.t);}).length,
+    night:items.some(i=>i.h>=23||i.h<4), early:items.some(i=>i.h>=4&&i.h<6), days:Object.keys(S.log).length};
+}
+const ACH = [
+  ['primeiro','🎩','Primeiro truque','Complete a 1ª missão',s=>s.quests>=1],
+  ['x500','✨','Plateia atenta','500 XP',s=>s.xp>=500],
+  ['x2k','💫','Casa cheia','2.000 XP',s=>s.xp>=2000],
+  ['x10k','🌟','Turnê nacional','10.000 XP',s=>s.xp>=10000],
+  ['x40k','👑','Lenda','40.000 XP',s=>s.xp>=40000],
+  ['l5','🃏','Aprendiz','Nível 5',s=>s.L>=5],
+  ['l12','👁️','Leitor de pessoas','Nível 12',s=>s.L>=12],
+  ['l20','🕵️','Consultor','Nível 20',s=>s.L>=20],
+  ['l40','☕','Patrick Jane','Nível 40',s=>s.L>=40],
+  ['s3','🔥','Aquecendo','3 dias seguidos',s=>s.best>=3],
+  ['s7','🔥','Semana impecável','7 dias seguidos',s=>s.best>=7],
+  ['s30','⚡','Um mês sem falhar','30 dias seguidos',s=>s.best>=30],
+  ['s100','🏛️','Inabalável','100 dias seguidos',s=>s.best>=100],
+  ['p1','🎯','Dia perfeito','Todas as diárias num dia',s=>s.perfect>=1],
+  ['p10','💎','Perfeccionista','10 dias perfeitos',s=>s.perfect>=10],
+  ['ch1','🎲','Desafiante','1º desafio do dia',s=>s.ch>=1],
+  ['ch20','🎭','Showman','20 desafios do dia',s=>s.ch>=20],
+  ['mem7','🏰','Palácio erguido','7 dígitos de memória',()=>S.games.mem>=7],
+  ['mem11','🗝️','Memória fotográfica','11 dígitos de memória',()=>S.games.mem>=11],
+  ['obs6','🔍','Olho clínico','6 rodadas de observação',()=>S.games.obs>=6],
+  ['obs12','🦅','Nada escapa','12 rodadas de observação',()=>S.games.obs>=12],
+  ['f10','🛋️','Sessões no sofá','10 sessões de foco',()=>S.focusCount>=10],
+  ['f50','⏳','Mestre do foco','50 sessões de foco',()=>S.focusCount>=50],
+  ['corpo','🏋️','Corpo de ferro','Corpo nível 5',s=>s.al('corpo')>=5],
+  ['leitura','📚','Rato de biblioteca','Leitura nível 5',s=>s.al('leitura')>=5],
+  ['estudos','🎓','Aprovado','Estudos nível 5',s=>s.al('estudos')>=5],
+  ['internato','🩺','Mãos firmes','Internato nível 5',s=>s.al('internato')>=5],
+  ['mente','🧠','Mente afiada','Mente nível 5',s=>s.al('mente')>=5],
+  ['habitos','⏰','Ritual','Hábitos nível 5',s=>s.al('habitos')>=5],
+  ['coruja','🦉','Coruja','Missão depois das 23h',s=>s.night],
+  ['cedo','🌅','Madrugador','Missão antes das 6h',s=>s.early],
+  ['custom','✍️','Autor do método','Crie uma missão sua',()=>S.customQ>=1],
+  ['promo','🏆','Promovido','Suba de liga',()=>S.league.promos>=1],
+  ['alibi','🛡️','Álibi perfeito','Um álibi salvou sua sequência',()=>S.shieldDays.length>=1],
+];
+function checkAch(){
+  const s=stats(); let any=false;
+  ACH.forEach(([id,e,n,d,f])=>{ if(!S.ach[id] && f(s)){ S.ach[id]=dkey(); any=true; setTimeout(()=>{ toast(e,'Conquista: '+n,d); sfx.ach(); buzz([30,40,30]); },400); } });
+  if(any) save();
+}
+
+/* ================= AÇÕES ================= */
+function addItem(q,a,x){
+  const k=dkey(); (S.log[k]=S.log[k]||[]).push({q,a,x,h:new Date().getHours()});
+}
+function afterGain(prevL){
+  const L=levelInfo(totalXP()).level;
+  // álibi a cada 7 dias de sequência
+  const st=streak();
+  if(st>0 && st%7===0 && S.shieldAward!==dkey() && S.shields<3){ S.shields++; S.shieldAward=dkey(); setTimeout(()=>toast('🛡️','Álibi conquistado!',`Protege 1 dia perdido da sua sequência (${S.shields}/3)`),900); }
+  save(); render();
+  if(L>prevL){ setTimeout(()=>levelUp(prevL,L),500); }
+  checkAch();
+}
+function toggleQuest(id, ev){
+  const q=S.quests.find(q=>q.id===id); if(!q) return;
+  const prevL=levelInfo(totalXP()).level;
+  if(questDone(q)){
+    for(const [k,arr] of Object.entries(S.log)){
+      const i=arr.findIndex(i=>i.q===id); if(i>=0 && (q.f==='w' ? parseKey(k)>=weekStart() : k===dkey())){ arr.splice(i,1); if(!arr.length) delete S.log[k]; break; }
+    }
+    const t=S.log[dkey()]; if(t){ const p=t.findIndex(i=>i.q==='perfect'); if(p>=0 && !allDailyDone()) t.splice(p,1); if(!t.length) delete S.log[dkey()]; }
+    sfx.undo(); save(); render(); return;
+  }
+  const x=Math.round(q.x*mult());
+  addItem(q.id,q.a,x);
+  const r=ev?.currentTarget?.getBoundingClientRect();
+  if(r) floatXP(r.right-40, r.top+r.height/2, `+${x} XP`);
+  sfx.check(); buzz(15);
+  if(allDailyDone() && !(S.log[dkey()]||[]).some(i=>i.q==='perfect')){
+    addItem('perfect',null,50);
+    setTimeout(()=>{ confetti(90); toast('🎯','Dia perfeito! +50 XP','Todas as missões diárias concluídas'); sfx.level(); },500);
+  }
+  afterGain(prevL);
+}
+const allDailyDone = () => { const d=S.quests.filter(q=>q.f==='d'); return d.length>0 && d.every(questDone); };
+function gain(q,a,x,ev,label){
+  const prevL=levelInfo(totalXP()).level;
+  addItem(q,a,x); sfx.check(); buzz(15);
+  if(ev){ const r=ev.currentTarget.getBoundingClientRect(); floatXP(r.left+r.width/2,r.top,label||`+${x} XP`); }
+  else floatXP(innerWidth/2,innerHeight/2,label||`+${x} XP`);
+  afterGain(prevL);
+}
+function levelUp(from,to){
+  const rFrom=rankFor(from), rTo=rankFor(to), newRank=rTo>rFrom;
+  sfx.level(); buzz([40,60,40,60,120]); confetti(newRank?220:130);
+  const el=document.createElement('div'); el.className='lvlup';
+  el.innerHTML=`<div class="rays"></div><div class="box">
+    <div class="small muted" style="letter-spacing:3px">SUBIU DE NÍVEL</div>
+    <div class="big serif">${to}</div>
+    ${newRank?`<div style="width:150px;height:150px;margin:14px auto">${avatar(rTo)}</div>
+      <div class="rank" style="font-size:15px">Novo título</div><h2 class="serif" style="margin:4px 0;font-size:26px">${RANKS[rTo].n}</h2>
+      <div class="muted" style="max-width:280px;margin:0 auto">${RANKS[rTo].d}</div>`
+      :`<div class="muted" style="margin-top:8px">${dayPick(QUOTES,'lv'+to)}</div>`}
+    <button class="btn" style="margin-top:20px">Continuar</button></div>`;
+  el.querySelector('button').onclick=()=>el.remove();
+  document.body.appendChild(el);
+}
+
+/* ================= LIGA SEMANAL ================= */
+function npcScores(wk, tier, progress){
+  const base=LEAGUES[tier].b, r=rng(hash(wk+'t'+tier));
+  return NPCS.map((n,i)=>{ const f=.45+r()*.95, curve=Math.min(1,progress*(0.85+r()*.3)); return {n,x:Math.round(base*f*curve)}; });
+}
+function weekProgress(){ const s=weekStart(); return Math.min(1,(Date.now()-s.getTime())/(7*864e5)); }
+function standings(wk=wkey(), progress=weekProgress(), tier=S.league.tier){
+  const list=npcScores(wk,tier,progress).concat([{n:S.name||'Você',x:weekXP(wk),me:true}]);
+  return list.sort((a,b)=>b.x-a.x || (a.me?-1:1));
+}
+function rollLeague(){
+  const cur=wkey();
+  if(S.league.week===cur) return;
+  const st=standings(S.league.week,1,S.league.tier), pos=st.findIndex(s=>s.me)+1, old=S.league.tier;
+  if(weekXP(S.league.week)>0){
+    if(pos<=2 && old<LEAGUES.length-1){ S.league.tier++; S.league.promos++; }
+    else if(pos>=7 && old>0) S.league.tier--;
+    S.league.last={pos,from:old,to:S.league.tier};
+    setTimeout(()=>{
+      const up=S.league.tier>old, down=S.league.tier<old;
+      toast(up?'🏆':down?'📉':'🎖️', up?`Promovido à liga ${LEAGUES[S.league.tier].n}!`:down?`Rebaixado para ${LEAGUES[S.league.tier].n}`:`Semana encerrada em ${pos}º lugar`, up?'Seus rivais agora são mais fortes.':'Nova semana, nova chance.');
+      if(up) confetti(160);
+    },1200);
+  }
+  S.league.week=cur; save();
+}
+function useShields(){
+  const y=dkey(addDays(new Date(),-1)), yy=dkey(addDays(new Date(),-2));
+  if(!isActive(y) && isActive(yy) && S.shields>0){
+    S.shields--; S.shieldDays.push(y); save();
+    setTimeout(()=>toast('🛡️','Álibi usado','Ontem passou em branco, mas sua sequência continua.'),800);
+  }
+}
+
+/* ================= VIEWS ================= */
+let tab='hoje', subTab='todos';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+
+function header(){
+  const li=levelInfo(totalXP()), r=rankFor(li.level), st=streak(), m=mult();
+  return `<div class="card hero">
+    <div class="av">${avatar(r)}</div>
+    <div style="flex:1;min-width:0">
+      <div class="rank">${RANKS[r].n}</div>
+      <div class="name serif">${esc(S.name||'Mentalista')}</div>
+      <div class="row between small muted" style="margin:6px 0 4px"><span>Nível <b class="gold">${li.level}</b></span><span>${li.cur} / ${li.need} XP</span></div>
+      <div class="bar"><i style="width:${li.pct*100}%"></i></div>
+      <div class="stats">
+        <span class="pill" title="Sequência">🔥 ${st} dia${st===1?'':'s'}</span>
+        <span class="pill" title="Bônus da sequência">✖️ ${m.toFixed(2)}</span>
+        <span class="pill" title="Álibis">🛡️ ${S.shields}</span>
+      </div>
+    </div></div>`;
+}
+function questRow(q){
+  const done=questDone(q), A=ATTRS[q.a], x=Math.round(q.x*mult());
+  return `<div class="q ${done?'done':''}" data-q="${q.id}">
+    <div class="ck"></div>
+    <div class="t"><div>${esc(q.t)}</div><div class="tag"><span class="dot" style="display:inline-block;background:${A.c};width:7px;height:7px"></span> ${A.n}${q.f==='w'?' · semanal':''}</div></div>
+    <div class="xp">${done?'✓':'+'+x}</div></div>`;
+}
+function vHoje(){
+  const today=dkey(), dx=dayXP(today), daily=S.quests.filter(q=>q.f==='d'), weekly=S.quests.filter(q=>q.f==='w');
+  const doneN=daily.filter(questDone).length, chDone=(S.log[today]||[]).some(i=>i.q==='challenge');
+  const hr=new Date().getHours(), greet=hr<5?'Ainda acordado':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+  let h=header();
+  h+=`<div class="card"><div class="row between"><div class="small muted">${greet}. Hoje</div><div class="small gold"><b>${dx}</b> XP</div></div>
+    <div class="bar" style="margin:8px 0 4px;height:7px"><i style="width:${daily.length?doneN/daily.length*100:0}%"></i></div>
+    <div class="small muted">${doneN}/${daily.length} missões diárias${doneN===daily.length&&daily.length?' · <span class="gold">dia perfeito ✓</span>':' · complete todas para +50 XP'}</div>
+    <div class="quote serif" style="margin-top:12px">"${dayPick(QUOTES)}"</div></div>`;
+  const dl=Math.round((parseKey(START)-parseKey(today))/864e5);
+  h+=`<div class="card row between" style="gap:12px">${dl>0?`<div><div class="rank" style="font-size:12px">🩺 Internato</div><div class="serif" style="font-size:22px"><b class="gold">${dl}</b> dia${dl===1?'':'s'}</div></div>`:dl===0?`<div class="serif gold" style="font-size:18px">🩺 Hoje começa o internato.</div>`:''}<button class="btn ghost" id="scrBtn" style="${dl>=0?'':'width:100%'}">🚨 Roteiros prontos</button></div>`;
+  h+=`<div class="card challenge"><div class="row between"><div class="rank" style="font-size:12px">🎲 Desafio do Mentalista</div><span class="pill">+40 XP · Mente</span></div>
+    <div style="margin:8px 0 10px">${dayPick(CHALLENGES,'c')}</div>
+    ${chDone?'<div class="gold small">✓ Concluído. Bem observado.</div>':'<button class="btn" id="chBtn">Cumpri o desafio</button>'}</div>`;
+  const groups={};
+  daily.forEach(q=>(groups[q.a]=groups[q.a]||[]).push(q));
+  Object.keys(ATTRS).forEach(a=>{ if(!groups[a]) return;
+    h+=`<div class="group-h"><span class="dot" style="background:${ATTRS[a].c}"></span>${ATTRS[a].e} ${ATTRS[a].n}</div>`+groups[a].map(questRow).join('');
+  });
+  if(weekly.length) h+=`<div class="group-h">📅 Semanais</div>`+weekly.map(questRow).join('');
+  h+=`<div class="row" style="margin-top:14px"><button class="btn ghost block" id="editQ">✍️ Editar missões</button></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('.q').forEach(el=>el.onclick=e=>toggleQuest(el.dataset.q,e));
+  const cb=document.getElementById('chBtn'); if(cb) cb.onclick=e=>gain('challenge','mente',40,e);
+  document.getElementById('editQ').onclick=editQuests;
+  document.getElementById('scrBtn').onclick=showScripts;
+}
+function radar(){
+  const keys=Object.keys(ATTRS), lv=keys.map(a=>levelInfo(attrXP(a),60,30)), max=Math.max(5,...lv.map(l=>l.level+l.pct))*1.15;
+  const pt=(i,r)=>{ const ang=-Math.PI/2+i*Math.PI*2/keys.length; return [100+Math.cos(ang)*r,100+Math.sin(ang)*r]; };
+  let s=`<svg viewBox="-20 0 240 200" style="width:100%;max-width:330px;display:block;margin:auto">`;
+  [.25,.5,.75,1].forEach(f=>s+=`<polygon points="${keys.map((_,i)=>pt(i,75*f).join(',')).join(' ')}" fill="none" stroke="#2a3550"/>`);
+  keys.forEach((a,i)=>{ const [x,y]=pt(i,75), [lx,ly]=pt(i,92); s+=`<line x1="100" y1="100" x2="${x}" y2="${y}" stroke="#2a3550"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="10" fill="#9aa3b5">${ATTRS[a].e} ${lv[i].level}</text>`; });
+  s+=`<polygon points="${keys.map((_,i)=>pt(i,75*(lv[i].level+lv[i].pct)/max).join(',')).join(' ')}" fill="rgba(201,164,92,.28)" stroke="#e8c983" stroke-width="2"/></svg>`;
+  return s;
+}
+function vPerfil(){
+  const li=levelInfo(totalXP()), r=rankFor(li.level), next=RANKS[r+1];
+  let h=`<div class="card" style="text-align:center">
+    <div style="width:170px;height:170px;margin:4px auto 6px">${avatar(r)}</div>
+    <div class="rank">${RANKS[r].n}</div><h2 class="serif" style="margin:4px 0">${esc(S.name||'Mentalista')}</h2>
+    <div class="muted small">${RANKS[r].d}</div>
+    ${next?`<div class="small" style="margin-top:10px">Próximo título: <b class="gold">${next.n}</b> no nível ${next.l}</div>`:'<div class="gold small" style="margin-top:10px">Título máximo alcançado.</div>'}
+  </div>`;
+  h+=`<div class="card"><h3 class="serif" style="margin-top:0">Atributos</h3>${radar()}`;
+  Object.entries(ATTRS).forEach(([a,A])=>{ const l=levelInfo(attrXP(a),60,30);
+    h+=`<div class="attr"><div class="ic" style="box-shadow:inset 0 0 0 1px ${A.c}">${A.e}</div><div><div class="row between small"><b>${A.n}</b><span class="muted">${l.cur}/${l.need}</span></div><div class="bar" style="margin-top:4px"><i style="width:${l.pct*100}%;background:${A.c}"></i></div></div><div class="serif gold" style="font-size:18px">${l.level}</div></div>`; });
+  h+=`</div>`;
+  // heatmap
+  const start=addDays(weekStart(),-77); let cells='';
+  const vals=[]; for(let i=0;i<84;i++) vals.push(dayXP(dkey(addDays(start,i))));
+  const mx=Math.max(100,...vals);
+  vals.forEach((v,i)=>{ const d=addDays(start,i), fut=d>new Date(); const o=v?.25+.75*v/mx:0;
+    cells+=`<i style="${fut?'opacity:.25':''};${v?`background:rgba(232,201,131,${o})`:S.shieldDays.includes(dkey(d))?'background:#3b4a70':''}" title="${dkey(d)}: ${v} XP"></i>`; });
+  const s=stats();
+  h+=`<div class="card"><h3 class="serif" style="margin-top:0">Dossiê</h3>
+    <div class="row wrap" style="gap:6px;margin-bottom:12px">
+      <span class="pill">⭐ ${s.xp} XP</span><span class="pill">🔥 recorde ${s.best}</span><span class="pill">✅ ${s.quests} missões</span>
+      <span class="pill">🎯 ${s.perfect} perfeitos</span><span class="pill">📆 ${s.days} dias ativos</span><span class="pill">🏆 ${Object.keys(S.ach).length}/${ACH.length}</span></div>
+    <div class="heat">${cells}</div><div class="small muted" style="margin-top:6px">Últimas 12 semanas</div></div>`;
+  h+=`<div class="card"><h3 class="serif" style="margin-top:0">Ajustes</h3>
+    <label>Nome</label><input id="nm" value="${esc(S.name)}" maxlength="30">
+    <div class="row between" style="margin-top:12px"><span>Sons</span><button class="btn ghost" id="snd">${S.sound?'🔊 Ligado':'🔇 Desligado'}</button></div>
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn ghost" style="flex:1" id="exp">⬇️ Backup</button><button class="btn ghost" style="flex:1" id="imp">⬆️ Restaurar</button></div>
+    <div class="small muted" style="margin-top:8px">Seus dados ficam só neste aparelho. Faça backup de vez em quando.</div>
+    <button class="btn danger block" style="margin-top:14px" id="rst">Recomeçar do zero</button></div>
+    <div class="card"><h3 class="serif" style="margin-top:0">Títulos</h3>${RANKS.map((x,i)=>`<div class="row" style="padding:6px 0;${i>r?'opacity:.45':''}"><div style="width:44px;height:44px;flex:none">${avatar(i)}</div><div style="flex:1"><b>${x.n}</b><div class="small muted">Nível ${x.l}</div></div>${i<=r?'<span class="gold">✓</span>':'🔒'}</div>`).join('')}</div>`;
+  app.innerHTML=h;
+  document.getElementById('nm').onchange=e=>{ S.name=e.target.value.trim(); save(); };
+  document.getElementById('snd').onclick=()=>{ S.sound=!S.sound; save(); render(); };
+  document.getElementById('exp').onclick=()=>{ const b=new Blob([JSON.stringify(S)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`mentalista-backup-${dkey()}.json`; a.click(); };
+  document.getElementById('imp').onclick=()=>{ const i=document.createElement('input'); i.type='file'; i.accept='application/json,.json';
+    i.onchange=()=>{ const f=i.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.quests||!d.log) throw 0; S=Object.assign(fresh(),d); save(); render(); toast('✅','Backup restaurado'); }catch(e){ toast('⚠️','Arquivo inválido'); } }); }; i.click(); };
+  document.getElementById('rst').onclick=()=>{ if(confirm('Apagar todo o progresso? Isso não pode ser desfeito.')){ S=fresh(); S.name=''; save(); onboarding(); } };
+}
+function vRanking(){
+  const st=standings(), myPos=st.findIndex(s=>s.me)+1, L=LEAGUES[S.league.tier];
+  const end=addDays(weekStart(),7), left=Math.max(0,Math.ceil((end-Date.now())/864e5));
+  let h=`<div class="card" style="text-align:center"><div style="font-size:44px">${L.e}</div>
+    <div class="rank">Liga</div><h2 class="serif" style="margin:2px 0">${L.n}</h2>
+    <div class="small muted">Termina em ${left} dia${left===1?'':'s'} · Top 2 sobem · 2 últimos descem</div>
+    <div class="row" style="justify-content:center;gap:6px;margin-top:10px">${LEAGUES.map((l,i)=>`<span style="font-size:20px;${i===S.league.tier?'':'opacity:.3'}">${l.e}</span>`).join('')}</div></div>`;
+  h+=`<div class="lb">`+st.map((s,i)=>`<div class="r ${s.me?'me':''} ${i<2?'up':i>=6?'down':''}"><div class="pos">${i+1}</div><div class="nm">${s.me?'<b>'+esc(s.n)+'</b> (você)':esc(s.n)}</div><div class="gold"><b>${s.x}</b> XP</div></div>`).join('')+`</div>`;
+  const gap = myPos>1 ? st[myPos-2].x - st[myPos-1].x + 1 : 0;
+  h+=`<div class="card small" style="margin-top:12px">${myPos===1?'👑 Você lidera a semana. Mantenha a vantagem.':`Faltam <b class="gold">${gap} XP</b> para passar <b>${esc(st[myPos-2].n)}</b>.`}
+    <div class="muted" style="margin-top:6px">Os rivais acumulam XP ao longo da semana e ficam mais fortes a cada liga.</div></div>`;
+  // recordes semanais
+  const weeks=[]; for(let i=0;i<8;i++){ const k=wkey(addDays(new Date(),-7*i)); weeks.push({k,x:weekXP(k)}); }
+  const mx=Math.max(1,...weeks.map(w=>w.x));
+  h+=`<div class="card"><h3 class="serif" style="margin-top:0">Suas últimas semanas</h3><div class="row" style="align-items:flex-end;height:110px;gap:6px">${weeks.reverse().map((w,i)=>`<div style="flex:1;text-align:center"><div class="small muted">${w.x}</div><div style="height:${Math.max(3,w.x/mx*80)}px;border-radius:6px 6px 2px 2px;background:${i===7?'linear-gradient(180deg,#e8c983,#c9a45c)':'#2a3550'}"></div></div>`).join('')}</div></div>`;
+  app.innerHTML=h;
+}
+function vConquistas(){
+  const n=Object.keys(S.ach).length;
+  app.innerHTML=`<h2 class="serif">Conquistas <span class="muted small">${n}/${ACH.length}</span></h2>
+    <div class="bar" style="margin-bottom:14px"><i style="width:${n/ACH.length*100}%"></i></div>
+    <div class="ach">${ACH.map(([id,e,nm,d])=>`<div class="a ${S.ach[id]?'on':''}"><div class="e">${e}</div><div class="n">${nm}</div><div class="d">${d}</div>${S.ach[id]?`<div class="d gold">${S.ach[id].split('-').reverse().join('/')}</div>`:''}</div>`).join('')}</div>`;
+}
+
+/* ---------- TREINO: foco + jogos ---------- */
+let focusTimer=null;
+function todayGame(g){ return (S.log[dkey()]||[]).some(i=>i.q===g); }
+function vTreino(){
+  let h=`<h2 class="serif">Treino mental</h2>`;
+  if(S.focus){
+    const left=Math.max(0,S.focus.end-Date.now()), m=Math.floor(left/60000), s=Math.floor(left/1000)%60;
+    h+=`<div class="card" style="text-align:center"><div class="rank">Sessão no sofá · ${ATTRS[S.focus.a].e} ${ATTRS[S.focus.a].n}</div>
+      <div class="timer" id="tmr">${pad(m)}:${pad(s)}</div>
+      <div class="bar"><i id="tbar" style="width:${(1-left/(S.focus.min*60000))*100}%"></i></div>
+      <div class="muted small" style="margin:10px 0">Celular de lado. Uma coisa só. Ao terminar: +${S.focus.min} XP.</div>
+      <button class="btn danger" id="fcancel">Desistir</button></div>`;
+  } else {
+    h+=`<div class="card"><div class="rank">🛋️ Sessão no sofá (foco)</div>
+      <div class="small muted" style="margin:6px 0 10px">Um bloco de foco total. Rende 1 XP por minuto no atributo escolhido.</div>
+      <div class="row" style="gap:8px"><select id="fa" style="flex:2">${Object.entries(ATTRS).map(([a,A])=>`<option value="${a}" ${a==='estudos'?'selected':''}>${A.e} ${A.n}</option>`).join('')}</select>
+      <select id="fm" style="flex:1"><option>15</option><option selected>25</option><option>50</option></select></div>
+      <button class="btn block" style="margin-top:10px" id="fstart">Começar</button></div>`;
+  }
+  h+=`<div class="card"><div class="row between"><div class="rank">🏰 Palácio da Memória</div><span class="pill">recorde ${S.games.mem}</span></div>
+      <div class="small muted" style="margin:6px 0 10px">Memorize a sequência de dígitos. Cada acerto aumenta um dígito. ${todayGame('mem')?'XP de hoje já coletado.':'1ª partida do dia vale XP de Mente.'}</div>
+      <button class="btn block" id="gmem">Jogar</button></div>
+    <div class="card"><div class="row between"><div class="rank">🔍 Olho Clínico</div><span class="pill">recorde ${S.games.obs}</span></div>
+      <div class="small muted" style="margin:6px 0 10px">Observe a mesa. Algo vai mudar. Diga o quê. ${todayGame('obs')?'XP de hoje já coletado.':'1ª partida do dia vale XP de Mente.'}</div>
+      <button class="btn block" id="gobs">Jogar</button></div>
+    <div class="card small muted"><b class="gold">Por que treinar?</b> Observação e memória são músculos. O "dom" do mentalista é prática repetida até parecer mágica, como no internato.</div>`;
+  app.innerHTML=h;
+  if(S.focus){ document.getElementById('fcancel').onclick=()=>{ if(confirm('Desistir da sessão? Não vale XP.')){ S.focus=null; save(); sfx.bad(); render(); } }; }
+  else document.getElementById('fstart').onclick=()=>{ const min=+document.getElementById('fm').value; S.focus={a:document.getElementById('fa').value,min,end:Date.now()+min*60000}; save(); render(); tone([392,523],.15); };
+  document.getElementById('gmem').onclick=gameMem;
+  document.getElementById('gobs').onclick=gameObs;
+}
+function tickFocus(){
+  if(!S.focus) return;
+  const left=S.focus.end-Date.now();
+  if(left<=0){
+    const f=S.focus; S.focus=null; S.focusCount++;
+    const already=(S.log[dkey()]||[]).filter(i=>i.q==='focus').reduce((s,i)=>s+i.x,0);
+    const x=Math.max(0,Math.min(f.min,200-already));
+    const prevL=levelInfo(totalXP()).level;
+    if(x>0) addItem('focus',f.a,x);
+    confetti(80); toast('🛋️',`Sessão concluída! +${x} XP`,`${ATTRS[f.a].n} agradece.`); sfx.level(); buzz([100,50,100]);
+    if('Notification' in window && Notification.permission==='granted') try{ new Notification('O Mentalista',{body:`Sessão de foco concluída: +${x} XP`}); }catch(e){}
+    afterGain(prevL); return;
+  }
+  if(tab==='treino'){ const t=document.getElementById('tmr'), b=document.getElementById('tbar');
+    if(t){ t.textContent=`${pad(Math.floor(left/60000))}:${pad(Math.floor(left/1000)%60)}`; b.style.width=(1-left/(S.focus.min*60000))*100+'%'; } }
+}
+setInterval(tickFocus,1000);
+
+function modal(html){
+  const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="sheet">${html}</div>`;
+  m.onclick=e=>{ if(e.target===m) m.remove(); }; document.body.appendChild(m); return m;
+}
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function gameMem(){
+  let len=3, alive=true;
+  const m=modal(`<div class="row between"><div class="rank">🏰 Palácio da Memória</div><button class="btn ghost" id="x">Sair</button></div>
+    <div class="small muted" id="info" style="margin:10px 0">Prepare-se…</div><div class="digits serif" id="dg"></div>
+    <input id="ans" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Digite a sequência" style="display:none;font-size:24px;text-align:center;letter-spacing:6px">
+    <button class="btn block" id="ok" style="display:none;margin-top:10px">Confirmar</button>`);
+  const dg=m.querySelector('#dg'), ans=m.querySelector('#ans'), ok=m.querySelector('#ok'), info=m.querySelector('#info');
+  m.querySelector('#x').onclick=()=>{ alive=false; m.remove(); };
+  const round=async()=>{
+    const seq=Array.from({length:len},()=>Math.floor(Math.random()*10)).join('');
+    info.textContent=`Nível ${len-2} · ${len} dígitos. Observe.`; ans.style.display=ok.style.display='none'; dg.textContent='';
+    await wait(700);
+    for(const c of seq){ if(!alive) return; dg.textContent=c; tone([300+(+c)*60],.08); await wait(650); dg.textContent=''; await wait(180); }
+    if(!alive) return;
+    info.textContent='Agora, de memória:'; ans.value=''; ans.style.display=ok.style.display='block'; ans.focus();
+    ok.onclick=()=>{
+      if(ans.value.trim()===seq){ sfx.check(); dg.textContent='✓'; len++; setTimeout(round,600); }
+      else {
+        const score=len-1; sfx.bad(); m.querySelector('.sheet').classList.add('shake');
+        dg.innerHTML=`<span style="font-size:22px;letter-spacing:2px">${seq}</span>`;
+        const rec=score>S.games.mem; if(rec) S.games.mem=score; save();
+        const x=!todayGame('mem')&&score>=3?score*5:0;
+        info.innerHTML=`Você memorizou <b class="gold">${score}</b> dígitos.${rec?' <b class="gold">Novo recorde!</b>':''}${x?` +${x} XP de Mente.`:''}`;
+        ans.style.display='none'; ok.textContent='Fechar'; ok.onclick=()=>{ m.remove(); if(x) gain('mem','mente',x,null); else { render(); checkAch(); } };
+        if(rec) confetti(60);
+      }
+    };
+    ans.onkeydown=e=>{ if(e.key==='Enter') ok.click(); };
+  };
+  round();
+}
+function gameObs(){
+  const POOL=['☕','🔑','⌚','🎩','🕯️','📖','🖋️','🃏','🧲','🔮','💍','🕶️','📎','🧭','🗝️','🎲','🍋','🌹','🪙','🧩','📜','🎻','🦉','🍎'];
+  let round=0, alive=true;
+  const m=modal(`<div class="row between"><div class="rank">🔍 Olho Clínico</div><button class="btn ghost" id="x">Sair</button></div>
+    <div class="small muted" id="info" style="margin-top:10px"></div><div class="grid9" id="g"></div>`);
+  const g=m.querySelector('#g'), info=m.querySelector('#info');
+  m.querySelector('#x').onclick=()=>{ alive=false; m.remove(); };
+  const play=async()=>{
+    round++;
+    const pool=[...POOL].sort(()=>Math.random()-.5), board=pool.slice(0,9), spare=pool.slice(9);
+    const time=Math.max(1200,4000-round*220);
+    info.innerHTML=`Rodada ${round}. Observe por ${(time/1000).toFixed(1)}s…`;
+    g.innerHTML=board.map(e=>`<button disabled>${e}</button>`).join('');
+    await wait(time); if(!alive) return;
+    g.innerHTML=board.map(()=>`<button disabled style="font-size:20px;color:var(--muted)">?</button>`).join('');
+    await wait(600); if(!alive) return;
+    const idx=Math.floor(Math.random()*9), old=board[idx]; board[idx]=spare[0];
+    info.textContent='Qual objeto é novo?';
+    g.innerHTML=board.map((e,i)=>`<button data-i="${i}">${e}</button>`).join('');
+    g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i===idx){ sfx.check(); b.style.borderColor='var(--gold)'; b.style.boxShadow='0 0 16px rgba(232,201,131,.6)'; setTimeout(play,500); }
+      else {
+        sfx.bad(); m.querySelector('.sheet').classList.add('shake');
+        const right=g.querySelector(`[data-i="${idx}"]`); right.style.borderColor='var(--ok)';
+        const score=round-1, rec=score>S.games.obs; if(rec) S.games.obs=score; save();
+        const x=!todayGame('obs')&&score>=1?score*6:0;
+        info.innerHTML=`Antes ali estava ${old}. Você acertou <b class="gold">${score}</b> rodada${score===1?'':'s'}.${rec?' <b class="gold">Novo recorde!</b>':''}${x?` +${x} XP de Mente.`:''}`;
+        g.querySelectorAll('button').forEach(b=>b.onclick=null);
+        const btn=document.createElement('button'); btn.className='btn block'; btn.textContent='Fechar';
+        btn.onclick=()=>{ m.remove(); if(x) gain('obs','mente',x,null); else { render(); checkAch(); } };
+        m.querySelector('.sheet').appendChild(btn); if(rec) confetti(60);
+      }
+    });
+  };
+  play();
+}
+
+/* ---------- editar missões ---------- */
+function editQuests(){
+  const draw=()=>`<div class="row between"><h2 class="serif" style="margin:0">Suas missões</h2><button class="btn ghost" id="x">Fechar</button></div>
+    <div class="small muted" style="margin:6px 0 10px">Missões são o seu método. Ajuste até ficarem realistas: melhor 6 que você cumpre do que 20 que você ignora.</div>
+    ${S.quests.map(q=>`<div class="qedit"><span class="dot" style="background:${ATTRS[q.a].c}"></span><div class="t">${esc(q.t)}<div class="small muted">${ATTRS[q.a].n} · ${q.x} XP · ${q.f==='d'?'diária':'semanal'}</div></div><button class="btn danger" data-del="${q.id}" style="padding:6px 10px">✕</button></div>`).join('')}
+    <h3 class="serif">Pacotes prontos</h3>
+    ${Object.entries(PACKS).map(([k,p])=>`<button class="btn ghost block" style="margin-bottom:8px" data-pack="${k}">+ ${p.n} (${p.q.length})</button>`).join('')}
+    <h3 class="serif">Nova missão</h3>
+    <label>O que fazer</label><input id="nt" placeholder="Ex.: Ler 1 artigo de neurologia" maxlength="70">
+    <div class="row" style="gap:8px"><div style="flex:2"><label>Atributo</label><select id="na">${Object.entries(ATTRS).map(([a,A])=>`<option value="${a}">${A.e} ${A.n}</option>`).join('')}</select></div>
+    <div style="flex:1"><label>XP</label><select id="nx"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>25</option><option>30</option><option>40</option><option>60</option><option>80</option></select></div></div>
+    <label>Frequência</label><select id="nf"><option value="d">Diária</option><option value="w">Semanal</option></select>
+    <button class="btn block" style="margin-top:14px" id="add">Adicionar</button>
+    <div class="small muted" style="margin-top:10px">Dica de XP: 10 = fácil, 25 = exige esforço, 40+ = difícil de verdade.</div>`;
+  const m=modal(draw());
+  const bind=()=>{
+    m.querySelector('#x').onclick=()=>{ m.remove(); render(); };
+    m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(confirm('Remover esta missão? O XP já ganho continua.')){ S.quests=S.quests.filter(q=>q.id!==b.dataset.del); save(); m.querySelector('.sheet').innerHTML=draw(); bind(); } });
+    m.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{ let n=0;
+      PACKS[b.dataset.pack].q.forEach(([t,a,x,f])=>{ if(!S.quests.some(q=>q.t===t)){ S.quests.push({id:uid(),t,a,x,f}); n++; } });
+      save(); m.querySelector('.sheet').innerHTML=draw(); bind(); sfx.check(); toast('📦', n?`${n} missões adicionadas`:'Esse pacote já está na sua lista'); });
+    m.querySelector('#add').onclick=()=>{ const t=m.querySelector('#nt').value.trim(); if(!t){ m.querySelector('#nt').focus(); return; }
+      S.quests.push({id:uid(),t,a:m.querySelector('#na').value,x:+m.querySelector('#nx').value,f:m.querySelector('#nf').value}); S.customQ++; save();
+      m.querySelector('.sheet').innerHTML=draw(); bind(); sfx.check(); checkAch(); };
+  };
+  bind();
+}
+
+/* ---------- onboarding ---------- */
+function onboarding(){
+  document.getElementById('nav').style.display='none';
+  app.innerHTML=`<div style="text-align:center;padding-top:6vh">
+    <div style="width:170px;height:170px;margin:0 auto">${avatar(9)}</div>
+    <div class="rank" style="margin-top:16px;letter-spacing:4px">O MENTALISTA</div>
+    <h2 class="serif" style="font-size:28px;margin:8px 0 6px">Ninguém nasce lendo pessoas.</h2>
+    <p class="muted" style="max-width:360px;margin:0 auto 6px">Corpo, leitura, estudos, internato, mente e hábitos. Cada missão cumprida vira XP, cada nível te aproxima do terno de três peças.</p>
+    <p class="muted small" style="max-width:360px;margin:0 auto 20px">Você começa como <b>O Cético</b>. O último título é <b class="gold">Patrick Jane</b>.</p>
+    <div class="card" style="text-align:left"><label style="margin-top:0">Como devo te chamar?</label><input id="on" placeholder="Seu nome" maxlength="30">
+    <button class="btn block" style="margin-top:12px" id="go">Começar o método</button></div></div>`;
+  const go=()=>{ S.name=document.getElementById('on').value.trim()||'Mentalista'; save(); document.getElementById('nav').style.display=''; confetti(80); sfx.level(); tab='hoje'; render(); };
+  document.getElementById('go').onclick=go; document.getElementById('on').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+
+/* ---------- navegação ---------- */
+const TABS=[['hoje','☕','Hoje'],['perfil','🎩','Dossiê'],['treino','🧠','Treino'],['ranking','🏆','Ranking'],['conquistas','🏅','Conquistas']];
+function render(){
+  document.getElementById('nav').innerHTML=TABS.map(([k,i,n])=>`<button class="${tab===k?'on':''}" data-t="${k}"><span class="i">${i}</span>${n}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); scrollTo(0,0); });
+  ({hoje:vHoje,perfil:vPerfil,treino:vTreino,ranking:vRanking,conquistas:vConquistas})[tab]();
+}
+let lastDay=dkey();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tickFocus(); if(dkey()!==lastDay){ lastDay=dkey(); useShields(); rollLeague(); } render(); } });
+
+useShields(); rollLeague();
+if(!S.name) onboarding(); else { render(); checkAch(); }
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
